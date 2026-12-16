@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daily Growth & JAMB</title>
+
+  <!-- Full-Screen App Mode (iOS & Android) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Growth & JAMB" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --border: #334155;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 48px;
+      max-width: 640px;
+      margin: 0 auto;
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+    h1 { font-size: 1.25rem; font-weight: 700; }
+    .sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .streak-badge {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--gold);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .day-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 0;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .day-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
+    .progress-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .bar-bg {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .task {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .task:active { background: var(--card-hover); }
+    .task input {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .add-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .add-row input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .add-row button {
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.88rem;
+      margin-top: 8px;
+      resize: vertical;
+      min-height: 68px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Daily Growth &amp; JAMB</h1>
+      <div class="sub" id="todayLabel">Holiday Routine &bull; Salat Anchored</div>
+    </div>
+    <div class="streak-badge" id="streakBadge">0 Day Streak</div>
+  </header>
+
+  <div class="days" id="dayTabs"></div>
+
+  <div class="progress-box">
+    <div class="progress-top">
+      <span id="progressText">0 of 0 completed</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+  </div>
+
+  <div id="sectionsContainer"></div>
+
+  <div class="section">
+    <div class="section-title">Isha 3-Minute Night Audit</div>
+    <textarea id="nightNote" placeholder="1. Syllabus topic + JAMB novel chapter finished&#10;2. Tomorrow's #1 Fajr topic..."></textarea>
+  </div>
+
+  <script>
+    (function () {
+      const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const ROTATION = {
+        0: { subj1: "Light Syllabus Review & Weekly Plan", subj2: "Finish Weekly JAMB Novel Summary", body: "Full Rest & Recovery Walk", code: "Personal CS / Coding Review" },
+        1: { subj1: "Mathematics (JAMB Syllabus Topic)", subj2: "JAMB Novel + Use of English (Lexis)", body: "Running & Core (25-30 mins before 9:30 AM)", code: "Coding & CS Logic (45 mins)" },
+        2: { subj1: "Physics (JAMB Syllabus Topic)", subj2: "JAMB Novel + Chemistry Syllabus Topic", body: "Better Build: Push-ups, Squats, Dips, Planks", code: "Coding & CS Builder (45 mins)" },
+        3: { subj1: "Chemistry (JAMB Syllabus Topic)", subj2: "JAMB Novel + Maths Past Questions", body: "Running & Core (25-30 mins before 9:30 AM)", code: "Coding & CS Logic (45 mins)" },
+        4: { subj1: "Physics (CBT Past Questions)", subj2: "JAMB Novel + English Comprehension/Oral", body: "Better Build: Upper Body, Legs & Core", code: "Coding & CS Builder (45 mins)" },
+        5: { subj1: "Mathematics (JAMB Syllabus Topic)", subj2: "Jumu'ah + Light Syllabus Revision", body: "Running & Core (25-30 mins)", code: "Light Coding Practice (30-45 mins)" },
+        6: { subj1: "Weakest Syllabus Topic of the Week", subj2: "Timed Mini-CBT Practice (All 4 Subjects)", body: "Better Build: Full Bodyweight Circuit", code: "Weekend Mini Coding Project (60 mins)" }
+      };
+
+      const STORAGE_KEY = "mansur_growth_tracker_v2";
+      const now = new Date();
+      const todayKey = now.toISOString().slice(0, 10);
+      let selectedDay = now.getDay();
+      let memoryStore = {};
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return memoryStore;
+        }
+      }
+
+      function saveState(obj) {
+        memoryStore = obj;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+        } catch (e) {
+          // Ignore storage restrictions in private mode or sandboxes
+        }
+      }
+
+      let state = loadState();
+
+      if (state.lastDate && state.lastDate !== todayKey) {
+        if (state.lastDayQualified) {
+          state.streak = (state.streak || 0) + 1;
+        } else {
+          const yesterday = new Date(now);
+          yesterday.setDate(yesterday.getDate() - 1);
+          const yKey = yesterday.toISOString().slice(0, 10);
+          if (state.lastQualifiedDate !== yKey) state.streak = 0;
+        }
+        state.checks = {};
+        state.lastDayQualified = false;
+      }
+
+      state.lastDate = todayKey;
+      state.checks = state.checks || {};
+      state.custom = Array.isArray(state.custom) ? state.custom : [];
+      state.streak = Number(state.streak) || 0;
+
+      function getSections(dayIdx) {
+        const r = ROTATION[dayIdx] || ROTATION[1];
+        return [
+          {
+            title: "Salat & Morning Anchor",
+            items: [
+              { id: "fajr", text: "Pray Fajr + 5 mins Quran / dhikr" },
+              { id: "skincare", text: "Morning wash-up, skincare & hair reset" },
+              { id: "dhuhr", text: "Pray Dhuhr + midday screen break" },
+              { id: "asr", text: "Pray Asr" },
+              { id: "maghrib", text: "Pray Maghrib + evening shower & dinner" },
+              { id: "isha", text: "Pray Isha + lights out by 10:30 PM" }
+            ]
+          },
+          {
+            title: "JAMB Syllabus & Novel",
+            items: [
+              { id: "syl1", text: "Fajr Block (60m): " + r.subj1 },
+              { id: "novel", text: "Midday Block (35m): " + r.subj2 },
+              ...state.custom.map((t, i) => ({ id: "cust_" + i, text: t }))
+            ]
+          },
+          {
+            title: "Run, Better Build & Coding",
+            items: [
+              { id: "body", text: r.body },
+              { id: "food", text: "Eat real protein & stay hydrated" },
+              { id: "code", text: "Asr Block: " + r.code }
+            ]
+          }
+        ];
+      }
+
+      function render() {
+        const tabs = document.getElementById("dayTabs");
+        tabs.innerHTML = DAYS.map((d, idx) =>
+          `<button type="button" class="day-btn ${idx === selectedDay ? "active" : ""}" data-day="${idx}">${d}</button>`
+        ).join("");
+
+        tabs.querySelectorAll(".day-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedDay = Number(btn.getAttribute("data-day"));
+            render();
+          });
+        });
+
+        const sections = getSections(selectedDay);
+        let total = 0;
+        let done = 0;
+
+        const container = document.getElementById("sectionsContainer");
+        container.innerHTML = sections.map((sec, sIdx) => {
+          const rows = sec.items.map((item) => {
+            total++;
+            const checked = !!state.checks[item.id];
+            if (checked) done++;
+            return `
+              <label class="task ${checked ? "done" : ""}">
+                <input type="checkbox" ${checked ? "checked" : ""} data-id="${item.id}" />
+                <span>${item.text}</span>
+              </label>
+            `;
+          }).join("");
+
+          const addInput = sIdx === 1 ? `
+            <div class="add-row">
+              <input id="newTopicInput" type="text" placeholder="Add specific syllabus topic or chapter..." />
+              <button type="button" id="addCustomBtn">Add</button>
+            </div>
+          ` : "";
+
+          return `<div class="section"><div class="section-title">${sec.title}</div>${rows}${addInput}</div>`;
+        }).join("");
+
+        container.querySelectorAll('input[type="checkbox"]').forEach((box) => {
+          box.addEventListener("change", () => {
+            const id = box.getAttribute("data-id");
+            state.checks[id] = box.checked;
+            render();
+          });
+        });
+
+        const addBtn = document.getElementById("addCustomBtn");
+        const topicInp = document.getElementById("newTopicInput");
+        if (addBtn && topicInp) {
+          const submitTopic = () => {
+            const val = topicInp.value.trim();
+            if (!val) return;
+            state.custom.push(val);
+            topicInp.value = "";
+            render();
+          };
+          addBtn.addEventListener("click", submitTopic);
+          topicInp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") submitTopic();
+          });
+        }
+
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById("progressText").textContent = `${done} of ${total} completed`;
+        document.getElementById("progressPct").textContent = `${pct}%`;
+        document.getElementById("barFill").style.width = `${pct}%`;
+
+        if (pct >= 80 && !state.lastDayQualified) {
+          state.lastDayQualified = true;
+          state.lastQualifiedDate = todayKey;
+        }
+        const displayStreak = state.streak + (state.lastDayQualified ? 1 : 0);
+        document.getElementById("streakBadge").textContent = `${displayStreak} Day Streak`;
+        saveState(state);
+      }
+
+      const noteEl = document.getElementById("nightNote");
+      noteEl.value = state.nightNote || "";
+      noteEl.addEventListener("input", () => {
+        state.nightNote = noteEl.value;
+        saveState(state);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
