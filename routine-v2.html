@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daily Growth & JAMB</title>
+
+  <!-- Full-Screen App Mode (iOS & Android) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Growth & JAMB" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --border: #334155;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: env(safe-area-inset-top, 16px) 16px 40px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    header {
+      padding: 12px 0 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 1.35rem; font-weight: 700; }
+    .streak {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 12px; }
+    .progress-wrap {
+      background: var(--card);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      background: var(--accent);
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .day-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 0;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .day-btn.active {
+      background: var(--accent);
+      color: #062c20;
+      border-color: var(--accent);
+    }
+    .focus-banner {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #a7f3d0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 18px 0 8px;
+      font-weight: 700;
+    }
+    .task {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .task:active { background: var(--card-hover); }
+    .task input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .task-info { flex: 1; }
+    .task-title { font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
+    .task-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .task.done .task-title { text-decoration: line-through; color: var(--muted); }
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.1rem;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+    .add-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .add-box input {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    .add-box button {
+      background: var(--accent);
+      color: #062c20;
+      border: none;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .footer-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 22px;
+    }
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <h1>Daily Growth &amp; JAMB</h1>
+      <div class="streak" id="streakBadge">0-day streak</div>
+    </div>
+    <div class="subtitle" id="dateLabel">Today</div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-text">
+      <span id="progressCount">0 / 0 completed</span>
+      <span id="progressPct">0%</span>
+    </div>
+  </header>
+
+  <div class="days" id="daySelector"></div>
+  <div class="focus-banner" id="focusBanner"></div>
+  <div id="taskContainer"></div>
+
+  <div class="add-box">
+    <input type="text" id="customInput" placeholder="Add extra task for today..." />
+    <button id="addBtn">Add</button>
+  </div>
+
+  <div class="footer-actions">
+    <button class="reset-btn" id="resetBtn">Reset Today's Ticks</button>
+  </div>
+
+  <script>
+    (function () {
+      const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const DAY_PLAN = {
+        1: { focus: "Monday Focus: Mathematics + Physics", s1: "Mathematics (Algebra / Calculus / Trig)", s2: "Physics (Mechanics & Waves)", fitness: "Outdoor Run (25–35 mins)", extra: "Coding Practice (30 mins: HTML/CSS/JS)" },
+        2: { focus: "Tuesday Focus: Chemistry + English", s1: "Chemistry (Stoichiometry & Bonding)", s2: "Use of English (Comprehension & Lexis)", fitness: "Strength (Push-ups, Squats, Planks)", extra: "JAMB Literature Novel (1 Chapter)" },
+        3: { focus: "Wednesday Focus: Physics + Mathematics", s1: "Physics (Electricity & Optics)", s2: "Mathematics (Past Questions Drill)", fitness: "Outdoor Run (25–35 mins)", extra: "Coding Practice (30 mins: JS / Mini Project)" },
+        4: { focus: "Thursday Focus: Chemistry + English", s1: "Chemistry (Organic & Electrochemistry)", s2: "Use of English (Oral Forms & Registers)", fitness: "Strength (Core, Lunges, Dips)", extra: "JAMB Literature Novel (1 Chapter)" },
+        5: { focus: "Friday Focus: Jumu'ah + Past Questions", s1: "Mixed Past Questions (Math & Physics)", s2: "Jumu'ah Prep & Surah Al-Kahf", fitness: "Light Stretch / Mobility (15 mins)", extra: "Coding Practice (30 mins)" },
+        6: { focus: "Saturday Focus: Timed Mock Test", s1: "Full 4-Subject Timed Mock (2 Hours)", s2: "Mock Review & Error Log", fitness: "Longer Run or Football (40 mins)", extra: "JAMB Literature Novel + Summary" },
+        0: { focus: "Sunday Focus: Weekly Review & Light Prep", s1: "Review Weakest Topic from Mock", s2: "Organize Notes & Next Week's Plan", fitness: "Active Recovery Walk / Stretch", extra: "Free Reading / Skill Exploration" }
+      };
+
+      const todayIdx = new Date().getDay();
+      let selectedDay = todayIdx;
+      const todayKey = new Date().toISOString().slice(0, 10);
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem("jamb_tracker_v1")) || { checks: {}, custom: {}, streak: 0, lastCompletedDate: null };
+        } catch (e) {
+          return { checks: {}, custom: {}, streak: 0, lastCompletedDate: null };
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        localStorage.setItem("jamb_tracker_v1", JSON.stringify(state));
+      }
+
+      function getTasksForDay(day) {
+        const p = DAY_PLAN[day];
+        const base = [
+          { id: "fajr", sec: "Salat & Morning", title: "Fajr Prayer + Morning Adhkar", sub: "Start the day with focus and barakah" },
+          { id: "block1", sec: "Morning Study", title: p.s1, sub: "90 mins deep study + 20 past questions" },
+          { id: "dhuhr", sec: "Midday", title: "Dhuhr Prayer + Lunch & Rest", sub: "Step away from screens and recharge" },
+          { id: "block2", sec: "Afternoon Study", title: p.s2, sub: "90 mins focused revision + error notes" },
+          { id: "asr", sec: "Late Afternoon", title: "Asr Prayer", sub: "Reset before physical training" },
+          { id: "fitness", sec: "Fitness & Skill", title: p.fitness, sub: "Build stamina and clear your head" },
+          { id: "extra", sec: "Fitness & Skill", title: p.extra, sub: "Consistent daily compounding" },
+          { id: "maghrib", sec: "Evening & Night", title: "Maghrib & Isha Prayers", sub: "Evening wind-down" },
+          { id: "recall", sec: "Evening & Night", title: "15-Min Active Recall + Sleep on Time", sub: "Write 3 key formulas/rules learned today" }
+        ];
+        const customs = (state.custom[day] || []).map((t, i) => ({
+          id: "c_" + i,
+          sec: "Custom Tasks",
+          title: t,
+          sub: "Added by you",
+          customIndex: i
+        }));
+        return base.concat(customs);
+      }
+
+      function render() {
+        document.getElementById("dateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+
+        const daySelector = document.getElementById("daySelector");
+        daySelector.innerHTML = "";
+        [1, 2, 3, 4, 5, 6, 0].forEach((d) => {
+          const btn = document.createElement("button");
+          btn.className = "day-btn" + (d === selectedDay ? " active" : "");
+          btn.textContent = DAY_NAMES[d];
+          btn.onclick = () => { selectedDay = d; render(); };
+          daySelector.appendChild(btn);
+        });
+
+        document.getElementById("focusBanner").textContent = DAY_PLAN[selectedDay].focus;
+
+        const tasks = getTasksForDay(selectedDay);
+        const dayChecks = state.checks[selectedDay] || {};
+        const container = document.getElementById("taskContainer");
+        container.innerHTML = "";
+
+        let currentSec = "";
+        let doneCount = 0;
+
+        tasks.forEach((task) => {
+          if (task.sec !== currentSec) {
+            currentSec = task.sec;
+            const h = document.createElement("div");
+            h.className = "section-title";
+            h.textContent = currentSec;
+            container.appendChild(h);
+          }
+
+          const checked = !!dayChecks[task.id];
+          if (checked) doneCount++;
+
+          const row = document.createElement("div");
+          row.className = "task" + (checked ? " done" : "");
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = checked;
+          cb.onchange = () => toggleTask(task.id);
+
+          const info = document.createElement("div");
+          info.className = "task-info";
+          info.innerHTML = `<div class="task-title">${task.title}</div><div class="task-sub">${task.sub}</div>`;
+
+          row.onclick = (e) => {
+            if (e.target !== cb && !e.target.classList.contains("del-btn")) {
+              cb.checked = !cb.checked;
+              toggleTask(task.id);
+            }
+          };
+
+          row.appendChild(cb);
+          row.appendChild(info);
+
+          if (task.customIndex !== undefined) {
+            const del = document.createElement("button");
+            del.className = "del-btn";
+            del.textContent = "×";
+            del.onclick = () => deleteCustom(task.customIndex);
+            row.appendChild(del);
+          }
+
+          container.appendChild(row);
+        });
+
+        const pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+        document.getElementById("progressBar").style.width = pct + "%";
+        document.getElementById("progressCount").textContent = `${doneCount} / ${tasks.length} completed`;
+        document.getElementById("progressPct").textContent = pct + "%";
+
+        if (selectedDay === todayIdx && tasks.length > 0 && doneCount === tasks.length) {
+          if (state.lastCompletedDate !== todayKey) {
+            state.streak = (state.streak || 0) + 1;
+            state.lastCompletedDate = todayKey;
+            saveState();
+          }
+        }
+        document.getElementById("streakBadge").textContent = `${state.streak || 0}-day streak`;
+      }
+
+      function toggleTask(id) {
+        if (!state.checks[selectedDay]) state.checks[selectedDay] = {};
+        state.checks[selectedDay][id] = !state.checks[selectedDay][id];
+        saveState();
+        render();
+      }
+
+      function deleteCustom(idx) {
+        state.custom[selectedDay].splice(idx, 1);
+        saveState();
+        render();
+      }
+
+      document.getElementById("addBtn").onclick = () => {
+        const inp = document.getElementById("customInput");
+        const val = inp.value.trim();
+        if (!val) return;
+        if (!state.custom[selectedDay]) state.custom[selectedDay] = [];
+        state.custom[selectedDay].push(val);
+        inp.value = "";
+        saveState();
+        render();
+      };
+
+      document.getElementById("resetBtn").onclick = () => {
+        state.checks[selectedDay] = {};
+        saveState();
+        render();
+      };
+
+      render();
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
